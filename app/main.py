@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -41,29 +42,6 @@ def main():
             },
             {},{},
         ],
-        tool_calls = [
-            {
-                "choices": [
-                  {
-                    "index": 0,
-                    "message": {
-                      "role": "assistant",
-                      "content": null,
-                      "tool_calls": [
-                        {
-                          "id": "call_abc123",
-                          "type": "function",
-                          "function": {
-                            "name": "Read",
-                            "arguments": "{\"file_path\": \"/path/to/file.txt\"}"
-                          }
-                        }
-                      ]
-                    },
-                    "finish_reason": "tool_calls"
-                  }
-                ]
-}]
     )
 
     if not chat.choices or len(chat.choices) == 0:
@@ -71,6 +49,22 @@ def main():
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
+
+    if chat.choices[0].message.tool_calls:
+        function_name = chat.choices[0].message.tool_calls[0].function.name
+        function_args = json.loads(
+            chat.choices[0].message.tool_calls[0].function.arguments
+        )
+        if function_name == "Read":
+            file_path = function_args.get("file_path")
+            if file_path and os.path.isfile(file_path):
+                with open(file_path, "r") as f:
+                    file_content = f.read()
+                print(file_content)
+            else:
+                print(f"File {file_path} does not exist.")
+    else:
+        print(chat.choices[0].message.content)
 
     # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0].message.content)
