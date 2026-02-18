@@ -64,10 +64,8 @@ def main():
             else:
                 print(f"File {file_path} does not exist.")
     else:
+        # TODO: Uncomment the following line to pass the first stage
         print(chat.choices[0].message.content)
-
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
