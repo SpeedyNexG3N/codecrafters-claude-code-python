@@ -51,18 +51,13 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     if chat.choices[0].message.tool_calls:
-        function_name = chat.choices[0].message.tool_calls[0].function.name
-        function_args = json.loads(
-            chat.choices[0].message.tool_calls[0].function.arguments
-        )
-        if function_name == "Read":
-            file_path = function_args.get("file_path")
-            if file_path and os.path.isfile(file_path):
+        for tool_call in chat.choices[0].message.tool_calls:
+            if tool_call.function.name == "Read":
+                func_args = json.loads(tool_call.function.arguments)
+                file_path = func_args["file_path"]
                 with open(file_path, "r") as f:
-                    file_content = f.read()
-                print(file_content)
-            else:
-                print(f"File {file_path} does not exist.")
+                    content = f.read()
+                print(content)
     else:
         # TODO: Uncomment the following line to pass the first stage
         print(chat.choices[0].message.content)
